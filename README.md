@@ -4,7 +4,7 @@ An Obsidian plugin that adds the current selection to Apple Reminders, with a li
 
 ## Requirements
 
-- macOS, Obsidian desktop (the plugin is desktop-only).
+- macOS, Obsidian desktop, to create reminders. The plugin also loads on iPhone, iPad and other devices so that it stays enabled in a synced vault; there the command only shows a notice that Apple Reminders works only on Mac.
 - The [Anchor Jump](https://github.com/k-u-knt/obsidian-anchor-jump) plugin, installed and enabled. It provides the selection and the exact-spot link. Without it the command shows a notice and does nothing.
 
 ## Use

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { defaultTitle, formatDue } from '../src/title';
 import { getJumpApi } from '../src/jump';
 import { DEFAULTS, migrateReminderSettings } from '../src/settings';
+import { canCreateHere, UNSUPPORTED_NOTICE } from '../src/platform';
 
 let n = 0;
 function t(name: string, fn: () => void) { fn(); n++; console.log('ok -', name); }
@@ -30,6 +31,16 @@ t('getJumpApi: null unless enabled and version 1', () => {
 	let asked = '';
 	assert.equal(getJumpApi({ getPlugin: (id: string) => { asked = id; return { api }; } }), api as any);
 	assert.equal(asked, 'anchor-jump');
+});
+
+t('reminders can be created on macOS desktop only', () => {
+	const mac = { isMacOS: true, isDesktopApp: true, isMobile: false };
+	assert.equal(canCreateHere(mac), true);
+	assert.equal(canCreateHere({ isMacOS: false, isDesktopApp: false, isMobile: true }), false); // iPhone, Android
+	assert.equal(canCreateHere({ isMacOS: true, isDesktopApp: false, isMobile: true }), false);  // iPad reporting as Mac
+	assert.equal(canCreateHere({ ...mac, isMobile: true }), false);                              // Obsidian's mobile emulation on a Mac
+	assert.equal(canCreateHere({ isMacOS: false, isDesktopApp: true, isMobile: false }), false); // Windows, Linux
+	assert.equal(UNSUPPORTED_NOTICE, 'Apple Reminders works only on Mac, not on iPhone or iPad.');
 });
 
 t('defaults', () => {

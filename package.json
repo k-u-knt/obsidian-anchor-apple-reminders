@@ -1,6 +1,6 @@
 {
   "name": "obsidian-anchor-apple-reminders",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Obsidian plugin: add the current selection to Apple Reminders with a link back to the exact spot. Requires the Anchor Jump plugin.",
   "scripts": {
     "build": "esbuild src/main.ts --bundle --format=cjs --platform=browser --target=es2020 --external:obsidian --external:electron --outfile=dist/main.js && cp manifest.json styles.css dist/",

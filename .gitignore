@@ -5,3 +5,5 @@ test/.out.js
 *.icloud
 data.json
 legacy-ids.json
+.superpowers/
+graphify-out/

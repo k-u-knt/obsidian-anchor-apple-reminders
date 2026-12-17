@@ -1,5 +1,6 @@
 import { Notice, Platform, Plugin, PluginSettingTab } from 'obsidian';
 import { getJumpApi } from './jump';
+import { canCreateHere, UNSUPPORTED_NOTICE } from './platform';
 import { addSelectionReminder, renderSettings } from './reminder';
 import { migrateReminderSettings, ReminderSettings } from './settings';
 
@@ -14,8 +15,11 @@ export default class AnchorAppleReminders extends Plugin {
 			name: 'Add selection to Apple Reminders',
 			icon: 'alarm-clock-plus',
 			checkCallback: (checking: boolean) => {
-				// EventKit needs osascript, so this is macOS desktop only
-				if (!(Platform.isMacOS && Platform.isDesktopApp)) return false;
+				// stay available on every device, so a device that cannot create reminders says so
+				if (!canCreateHere(Platform)) {
+					if (!checking) new Notice(UNSUPPORTED_NOTICE);
+					return true;
+				}
 				const api = getJumpApi((this.app as any).plugins);
 				if (!api) {
 					if (!checking) new Notice('Anchor Apple Reminders needs the Anchor Jump plugin. Install and enable it, then try again.');
@@ -55,9 +59,11 @@ class RemindersSettingTab extends PluginSettingTab {
 	display() {
 		const el = this.containerEl;
 		el.empty();
+		const canCreate = canCreateHere(Platform);
+		if (!canCreate) el.createEl('p', { text: UNSUPPORTED_NOTICE, cls: 'mod-warning' });
 		if (!getJumpApi((this.app as any).plugins)) {
 			el.createEl('p', { text: 'Anchor Apple Reminders needs the Anchor Jump plugin. Install and enable it to use the command.', cls: 'mod-warning' });
 		}
-		renderSettings(this.app, el, this.plugin.settings, () => this.plugin.saveSettings());
+		renderSettings(this.app, el, this.plugin.settings, () => this.plugin.saveSettings(), canCreate);
 	}
 }

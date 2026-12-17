@@ -230,7 +230,8 @@ export function addSelectionReminder(app: App, api: AnchorJumpApi, sel: Selectio
 	}).open();
 }
 
-export function renderSettings(app: App, el: HTMLElement, s: ReminderSettings, save: () => Promise<void>) {
+/** `canCreate` false (not macOS desktop): the Test button is disabled, the settings stay editable because they sync. */
+export function renderSettings(app: App, el: HTMLElement, s: ReminderSettings, save: () => Promise<void>, canCreate: boolean) {
 	const test = async () => {
 		const payload: ReminderPayload = {
 			title: 'Anchor Apple Reminders test', notes: 'You can delete this reminder.',
@@ -244,7 +245,7 @@ export function renderSettings(app: App, el: HTMLElement, s: ReminderSettings, s
 	new Setting(el).setName('Reminders list')
 		.setDesc('Leave empty for your default list. Reminders are created directly from Obsidian (macOS), no Shortcuts app involved. Test creates a sample reminder and triggers the permission prompt.')
 		.addText(t => t.setPlaceholder('default list').setValue(s.listName).onChange(async v => { s.listName = v.trim(); await save(); }))
-		.addButton(b => b.setButtonText('Test').onClick(test));
+		.addButton(b => b.setButtonText('Test').setDisabled(!canCreate).onClick(test));
 	new Setting(el).setName('Default reminder title')
 		.setDesc('Project name = the paper\'s title for paper notes (`type: paper`), otherwise the note\'s `project:` property, or the note itself if it is `type: project`; the canvas name for canvases. Falls back to the selected text. You can always edit it in the pop-up.')
 		.addDropdown(d => d.addOptions({
